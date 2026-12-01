@@ -1,8 +1,9 @@
 import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Alert, Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { useAuth } from '@/auth/auth-context';
 import { GlassScreen } from '@/components/glass-background';
 import { GlassSurface } from '@/components/glass-surface';
 import { Icon, type IconName } from '@/components/icons';
@@ -17,6 +18,7 @@ const OPTIONS: { mode: ThemeMode; label: string; icon: IconName }[] = [
 
 export default function MenuScreen() {
   const { colors, mode, setMode } = useTheme();
+  const { user, signOut } = useAuth();
   const insets = useSafeAreaInsets();
 
   return (
@@ -29,6 +31,50 @@ export default function MenuScreen() {
           <Text style={[styles.title, { color: colors.text }]}>Меню</Text>
           <View style={styles.spacer} />
         </View>
+
+        {user && (
+          <>
+            <Text style={[styles.sectionLabel, { color: colors.textSecondary }]}>Акаунт</Text>
+            <GlassSurface radius={24}>
+              <View style={styles.accountRow}>
+                {user.photoURL ? (
+                  <Image source={{ uri: user.photoURL }} style={styles.avatar} />
+                ) : (
+                  <View style={[styles.avatar, styles.avatarFallback, { backgroundColor: colors.iconCircle }]}>
+                    <Icon name="person" size={22} color={colors.text} />
+                  </View>
+                )}
+                <View style={styles.accountText}>
+                  <Text numberOfLines={1} style={[styles.rowLabel, { color: colors.text }]}>
+                    {user.displayName ?? user.email ?? 'Без імені'}
+                  </Text>
+                  {user.displayName && user.email && (
+                    <Text numberOfLines={1} style={[styles.email, { color: colors.textSecondary }]}>
+                      {user.email}
+                    </Text>
+                  )}
+                </View>
+              </View>
+              <View style={[styles.divider, { backgroundColor: colors.divider, marginLeft: 16 }]} />
+              <Pressable
+                role="button"
+                accessibilityLabel="Вийти"
+                onPress={() =>
+                  Alert.alert('Вийти з акаунта?', undefined, [
+                    { text: 'Скасувати', style: 'cancel' },
+                    { text: 'Вийти', style: 'destructive', onPress: () => signOut() },
+                  ])
+                }
+                android_ripple={{ color: 'rgba(0,0,0,0.08)' }}
+                style={styles.row}>
+                <View style={[styles.iconCircle, { backgroundColor: colors.iconCircle }]}>
+                  <Icon name="logout" size={18} color={colors.text} />
+                </View>
+                <Text style={[styles.rowLabel, { color: colors.text }]}>Вийти</Text>
+              </Pressable>
+            </GlassSurface>
+          </>
+        )}
 
         <Text style={[styles.sectionLabel, { color: colors.textSecondary }]}>Тема оформлення</Text>
 
@@ -115,6 +161,29 @@ const styles = StyleSheet.create({
     borderWidth: 2,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  accountRow: {
+    minHeight: 72,
+    paddingHorizontal: 16,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+  },
+  avatar: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+  },
+  avatarFallback: {
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  accountText: {
+    flex: 1,
+  },
+  email: {
+    fontFamily: FontFamily.ui,
+    fontSize: 13,
   },
   divider: {
     height: StyleSheet.hairlineWidth,

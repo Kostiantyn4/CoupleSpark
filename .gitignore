@@ -48,3 +48,7 @@ node_modules
 
 # Expo
 .expo/
+
+# Firebase / secrets (per-developer config, see README)
+GoogleService-Info.plist
+.env

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { NativeSyntheticEvent, TextLayoutEventData } from 'react-native';
+import type { TextLayoutEvent } from 'react-native';
 
 /** Line height as a multiple of font size (matches the 26/32 design ratio). */
 export const LINE_HEIGHT_RATIO = 32 / 26;
@@ -44,7 +44,7 @@ export function useFittedFontSize({ cacheKey, maxFontSize, minFontSize, availabl
     setState(current);
   }
 
-  const onTextLayout = (e: NativeSyntheticEvent<TextLayoutEventData>) => {
+  const onTextLayout = (e: TextLayoutEvent) => {
     if (current.isFitted) return;
 
     const textHeight = e.nativeEvent.lines.reduce((sum, line) => sum + line.height, 0);

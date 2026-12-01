@@ -15,7 +15,8 @@ export type IconName =
   | 'chat'
   | 'mood'
   | 'heart'
-  | 'sparkle';
+  | 'sparkle'
+  | 'logout';
 
 type Props = {
   name: IconName;
@@ -119,6 +120,9 @@ export function Icon({ name, color, size = 24, strokeWidth = 2 }: Props) {
           fill={color}
         />
       );
+      break;
+    case 'logout':
+      content = <Path d="M9 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h3M16 8l4 4-4 4M20 12H9" {...stroke} />;
       break;
     case 'sparkle':
       content = <Path d="M12 2l2.2 7.3L22 12l-7.8 2.7L12 22l-2.2-7.3L2 12l7.8-2.7z" fill={color} />;
